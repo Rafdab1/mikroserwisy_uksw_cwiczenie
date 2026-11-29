@@ -49,6 +49,21 @@ class InventoryApplicationTests {
     EmbeddedKafkaBroker broker;
 
     @Test
+    void exposesSwaggerUiAndTheStockSetupContractWithUsableExamples() throws Exception {
+        var response = request("GET", "/v3/api-docs", null);
+        assertThat(response.statusCode()).isEqualTo(200);
+        var document = json.readTree(response.body());
+        assertThat(document.get("info").get("title").asString()).isEqualTo("API magazynu");
+        assertThat(document.get("paths").get("/inventory/{productId}").has("put")).isTrue();
+        assertThat(document.get("paths").has("/actuator/shutdown")).isFalse();
+        var properties = document.get("components").get("schemas").get("UpdateStockRequest").get("properties");
+        assertThat(properties.get("availableQuantity").get("example").asInt()).isEqualTo(10);
+        var ui = request("GET", "/swagger-ui/index.html", null);
+        assertThat(ui.statusCode()).isEqualTo(200);
+        assertThat(ui.body()).contains("swagger-ui-bundle.js");
+    }
+
+    @Test
     void storesAndReadsInventoryInItsOwnDatabase() throws Exception {
         String product = "PRODUCT-" + UUID.randomUUID();
         assertThat(request("PUT", "/inventory/" + product, "{\"availableQuantity\":7}").statusCode()).isEqualTo(200);

@@ -50,6 +50,23 @@ class OrdersApplicationTests {
     EmbeddedKafkaBroker broker;
 
     @Test
+    void exposesSwaggerUiAndTheOrderContractWithUsableExamples() throws Exception {
+        var response = get("/v3/api-docs");
+        assertThat(response.statusCode()).isEqualTo(200);
+        var document = json.readTree(response.body());
+        assertThat(document.get("info").get("title").asString()).isEqualTo("API zamówień");
+        assertThat(document.get("paths").has("/orders")).isTrue();
+        assertThat(document.get("paths").has("/orders/{id}/cancel")).isTrue();
+        assertThat(document.get("paths").has("/actuator/shutdown")).isFalse();
+        var properties = document.get("components").get("schemas").get("CreateOrderRequest").get("properties");
+        assertThat(properties.get("productId").get("example").asString()).isEqualTo("BOOK-1");
+        assertThat(properties.get("quantity").get("example").asInt()).isEqualTo(2);
+        var ui = get("/swagger-ui/index.html");
+        assertThat(ui.statusCode()).isEqualTo(200);
+        assertThat(ui.body()).contains("swagger-ui-bundle.js");
+    }
+
+    @Test
     void createsAndReadsAnOrderWithoutTheInventoryService() throws Exception {
         var response = post("{\"productId\":\"BOOK-1\",\"quantity\":2}");
         assertThat(response.statusCode()).isEqualTo(201);
