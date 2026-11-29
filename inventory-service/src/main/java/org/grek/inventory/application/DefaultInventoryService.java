@@ -1,0 +1,57 @@
+package org.grek.inventory.application;
+
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.UUID;
+import org.grek.inventory.application.port.in.InventoryService;
+import org.grek.inventory.application.port.out.ReservationEventPublisher;
+import org.grek.inventory.application.port.out.StockRepository;
+import org.grek.inventory.domain.StockItem;
+
+public class DefaultInventoryService implements InventoryService {
+    private final StockRepository stock;
+    private final ReservationEventPublisher events;
+
+    public DefaultInventoryService(StockRepository stock, ReservationEventPublisher events) {
+        this.stock = stock;
+        this.events = events;
+    }
+
+    @Override
+    public List<StockItem> findAll() { return stock.findAll(); }
+
+    @Override
+    public StockItem find(String productId) {
+        return stock.find(productId).orElseThrow(() -> new NoSuchElementException("Product not found: " + productId));
+    }
+
+    @Override
+    public StockItem update(String productId, int quantity) {
+        StockItem item = stock.find(productId).orElseGet(() -> new StockItem(productId, quantity));
+        item.setAvailableQuantity(quantity);
+        stock.save(item);
+        return item;
+    }
+
+    @Override
+    public void reserve(UUID orderId, String productId, int quantity) {
+        StockItem item = stock.find(productId).orElse(null);
+        if (item == null) {
+            events.publish(new ReservationResult(orderId, productId, quantity, false, "UNKNOWN_PRODUCT"));
+            return;
+        }
+        if (!item.reserve(quantity)) {
+            events.publish(new ReservationResult(orderId, productId, quantity, false, "INSUFFICIENT_STOCK"));
+            return;
+        }
+        stock.save(item);
+        events.publish(new ReservationResult(orderId, productId, quantity, true, null));
+    }
+
+    @Override
+    public void returnStock(String productId, int quantity) {
+        // ZADANIE: wzor to reserve(): pobranie produktu, operacja domenowa, zapis.
+        // Uzyj gotowego StockItem.returnQuantity(quantity). Nie publikuj nowego zdarzenia.
+        throw new UnsupportedOperationException("Cwiczenie: obsluga zwrotu towaru po OrderCancelled");
+    }
+}

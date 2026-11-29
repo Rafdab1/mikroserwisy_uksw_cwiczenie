@@ -1,0 +1,3 @@
+description = 'Orders API and event-driven order lifecycle'
+
+springBoot { mainClass = 'org.grek.orders.OrdersApplication' }
