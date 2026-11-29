@@ -1,0 +1,40 @@
+@orders = http://localhost:8081
+@inventory = http://localhost:8082
+
+### 1. Przygotuj 10 sztuk produktu do demonstracji
+PUT {{inventory}}/inventory/BOOK-1
+Content-Type: application/json
+
+{"availableQuantity": 10}
+
+### 2. Zloz zamowienie. orderId zapisuje sie automatycznie w kliencie HTTP IntelliJ.
+POST {{orders}}/orders
+Content-Type: application/json
+
+{"productId": "BOOK-1", "quantity": 2}
+
+> {% client.global.set("orderId", response.body.id); %}
+
+### 3. Powtorz po chwili: status powinien zmienic sie z PENDING na CONFIRMED
+GET {{orders}}/orders/{{orderId}}
+
+### 4. Dzialajacy przyklad reakcji na zdarzenie: zostalo 8 sztuk
+GET {{inventory}}/inventory/BOOK-1
+
+### 5. Gotowy nadawca zdarzenia do zadania: anuluj potwierdzone zamowienie
+POST {{orders}}/orders/{{orderId}}/cancel
+
+### 6. Przed wykonaniem zadania: 8. Po obsludze OrderCancelled: 10.
+GET {{inventory}}/inventory/BOOK-1
+
+### Brak zapasu: zamowienie po chwili ma status REJECTED
+POST {{orders}}/orders
+Content-Type: application/json
+
+{"productId": "STICKER-1", "quantity": 1}
+
+### Stan obu aplikacji
+GET {{orders}}/actuator/health
+
+###
+GET {{inventory}}/actuator/health
