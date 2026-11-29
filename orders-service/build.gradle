@@ -1,3 +1,13 @@
-description = 'Orders API and event-driven order lifecycle'
+description = 'Orders API and the local laboratory Kafka launcher'
 
 springBoot { mainClass = 'org.grek.orders.OrdersApplication' }
+
+tasks.register('bootLocal', org.springframework.boot.gradle.tasks.run.BootRun) {
+    group = 'application'
+    description = 'Starts orders-service with an embedded Kafka broker (local laboratory only).'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'org.grek.orders.infrastructure.local.LocalOrdersApplication'
+    workingDir = rootProject.projectDir
+    maxHeapSize = '512m'
+}

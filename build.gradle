@@ -56,6 +56,43 @@ subprojects {
     }
     tasks.named('check') { dependsOn applicationCheck }
 
+    tasks.register('writeLocalLaunch') {
+        def isOrders = project.name == 'orders-service'
+        def localClasspath = isOrders ? sourceSets.test.runtimeClasspath : sourceSets.main.runtimeClasspath
+        def main = isOrders ? 'org.grek.orders.infrastructure.local.LocalOrdersApplication' : 'org.grek.inventory.InventoryApplication'
+        def connectionFile = rootProject.file('.local/kafka.properties').absolutePath
+        def dataDirectory = rootProject.file('.local/data').absolutePath
+        dependsOn isOrders ? 'testClasses' : 'classes'
+        inputs.files(localClasspath)
+        def output = rootProject.layout.projectDirectory.file(".local/${project.name}.args")
+        outputs.file(output)
+        // The argfile avoids Windows command-line length limits caused by Kafka's dependencies.
+        doLast {
+            def quote = { String value -> '"' + value.replace('\\', '/').replace('"', '\\"') + '"' }
+            output.asFile.parentFile.mkdirs()
+            output.asFile.setText([
+                '-Xmx512m',
+                '-Dfile.encoding=UTF-8',
+                '-Dspring.profiles.active=local',
+                quote('-Dlab.connection-file=' + connectionFile),
+                quote('-Dlab.data-dir=' + dataDirectory),
+                '-cp', quote(localClasspath.asPath), main
+            ].join('\n') + '\n', 'UTF-8')
+        }
+    }
+}
+
+tasks.register('prepareLab') {
+    group = 'application'
+    description = 'Compiles both services and prepares Java launch files for scripts/start-lab.ps1.'
+    dependsOn subprojects.collect { it.tasks.named('writeLocalLaunch') }
+    def launcher = project(':orders-service').javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    def output = layout.projectDirectory.file('.local/java.txt')
+    doLast {
+        output.asFile.setText(launcher.get().executablePath.asFile.absolutePath, 'UTF-8')
+    }
 }
 
 tasks.named('check') { dependsOn subprojects.collect { it.tasks.named('check') } }
