@@ -40,20 +40,22 @@ W oknie **Gradle** uruchom kolejno:
 Zadania `bootLocal` korzystają z przygotowanej konfiguracji laboratoryjnej.
 Kafka uruchamia się automatycznie wraz z serwisem zamówień.
 
+Po zmianie kodu magazynu zatrzymaj i ponownie uruchom jego zadanie `bootLocal`.
+Serwis zamówień powinien w tym czasie pozostać uruchomiony.
+Po zakończeniu pracy zatrzymaj obie aplikacje w IntelliJ IDEA.
+
+## Adresy Swagger UI
+
 Po uruchomieniu aplikacji otwórz w przeglądarce dwie karty ze Swagger UI:
 
 | Serwis | Adres |
 | --- | --- |
-| Zamówienia | [localhost:8081/swagger-ui/index.html](http://localhost:8081/swagger-ui/index.html) |
-| Magazyn | [localhost:8082/swagger-ui/index.html](http://localhost:8082/swagger-ui/index.html) |
+| Zamówienia | [http://localhost:8081/swagger-ui/index.html](http://localhost:8081/swagger-ui/index.html) |
+| Magazyn | [http://localhost:8082/swagger-ui/index.html](http://localhost:8082/swagger-ui/index.html) |
 
 Swagger UI pozwala wywoływać endpointy i odczytywać ich odpowiedzi. Rozwiń wybraną operację,
 kliknij **Try it out**, uzupełnij parametry i wybierz **Execute**.
 Odpowiedź aplikacji pojawi się w części **Server response**, w polu **Response body**.
-
-Po zmianie kodu magazynu zatrzymaj i ponownie uruchom jego zadanie `bootLocal`.
-Serwis zamówień powinien w tym czasie pozostać uruchomiony.
-Po zakończeniu pracy zatrzymaj obie aplikacje w IntelliJ IDEA.
 
 ## Analiza działającego przykładu
 
