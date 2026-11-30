@@ -1,4 +1,4 @@
-package org.grek.orders.infrastructure.web;
+package org.grek.orders.infrastructure.adapter.in.web;
 
 import java.time.Instant;
 import java.util.UUID;

@@ -1,5 +1,8 @@
-package org.grek.orders.infrastructure.messaging;
+package org.grek.orders.infrastructure.adapter.out.messaging;
 
+import org.grek.orders.infrastructure.messaging.EventJsonMapper;
+import org.grek.orders.infrastructure.messaging.OrderCancelledEvent;
+import org.grek.orders.infrastructure.messaging.OrderPlacedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -16,9 +19,9 @@ public class KafkaOrderEventPublisher implements OrderEventPublisher {
     public static final String TOPIC = "orders.events.v1";
     private static final Logger log = LoggerFactory.getLogger(KafkaOrderEventPublisher.class);
     private final KafkaTemplate<String, String> kafka;
-    private final EventCodec codec;
+    private final EventJsonMapper codec;
 
-    public KafkaOrderEventPublisher(KafkaTemplate<String, String> kafka, EventCodec codec) {
+    public KafkaOrderEventPublisher(KafkaTemplate<String, String> kafka, EventJsonMapper codec) {
         this.kafka = kafka;
         this.codec = codec;
     }

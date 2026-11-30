@@ -1,4 +1,4 @@
-package org.grek.inventory.infrastructure.web;
+package org.grek.inventory.infrastructure.adapter.in.web;
 
 import org.grek.inventory.domain.StockItem;
 

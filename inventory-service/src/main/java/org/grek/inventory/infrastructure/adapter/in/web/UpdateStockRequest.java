@@ -1,4 +1,4 @@
-package org.grek.inventory.infrastructure.web;
+package org.grek.inventory.infrastructure.adapter.in.web;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;

@@ -1,4 +1,4 @@
-package org.grek.inventory.infrastructure.persistence;
+package org.grek.inventory.infrastructure.adapter.out.persistence;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

@@ -77,11 +77,11 @@ Następnie prześledź obsługę zdarzenia w kodzie:
 
 | Miejsce | Rola w obsłudze zamówienia |
 | --- | --- |
-| [OrderEventsListener](inventory-service/src/main/java/org/grek/inventory/infrastructure/messaging/OrderEventsListener.java) | Odbiera `OrderPlacedEvent` i wywołuje operację rezerwacji. |
+| [OrderEventsListener](inventory-service/src/main/java/org/grek/inventory/infrastructure/adapter/in/messaging/OrderEventsListener.java) | Odbiera `OrderPlacedEvent` i wywołuje operację rezerwacji. |
 | [DefaultInventoryService.reserve](inventory-service/src/main/java/org/grek/inventory/application/DefaultInventoryService.java) | Pobiera produkt, wykonuje rezerwację, zapisuje zmianę i zleca publikację wyniku. |
 | [StockItem.reserve](inventory-service/src/main/java/org/grek/inventory/domain/StockItem.java) | Sprawdza dostępność i zmniejsza liczbę dostępnych sztuk. |
-| [KafkaReservationEventPublisher](inventory-service/src/main/java/org/grek/inventory/infrastructure/messaging/KafkaReservationEventPublisher.java) | Publikuje zdarzenie z wynikiem rezerwacji. |
-| [InventoryEventsListener](orders-service/src/main/java/org/grek/orders/infrastructure/messaging/InventoryEventsListener.java) | Odbiera wynik w serwisie zamówień i zleca zmianę statusu. |
+| [KafkaReservationEventPublisher](inventory-service/src/main/java/org/grek/inventory/infrastructure/adapter/out/messaging/KafkaReservationEventPublisher.java) | Publikuje zdarzenie z wynikiem rezerwacji. |
+| [InventoryEventsListener](orders-service/src/main/java/org/grek/orders/infrastructure/adapter/in/messaging/InventoryEventsListener.java) | Odbiera wynik w serwisie zamówień i zleca zmianę statusu. |
 
 Zwróć uwagę na moment przekazania sterowania z listenera do serwisu aplikacyjnego.
 Ten sam sposób współpracy wykorzystasz w zadaniu.
@@ -95,7 +95,9 @@ następujący podział:
 | --- | --- |
 | `domain` | Model i reguły biznesowe, np. zmiana dostępnej liczby sztuk w `StockItem`. |
 | `application` | Przebieg operacji: pobranie produktu, wykonanie operacji domenowej i zapis wyniku. |
-| `infrastructure` | Obsługa komunikacji HTTP, wiadomości Kafka oraz dostępu do bazy danych. |
+| `infrastructure/adapter/in` | Kontrolery HTTP i listenery Kafka wywołują operacje z `application/port/in`. |
+| `infrastructure/adapter/out` | Adaptery implementują porty z `application/port/out`, aby zapisywać i odczytywać dane przez JPA oraz publikować zdarzenia przez Apache Kafka. |
+| `infrastructure/config`, `infrastructure/messaging` | Konfiguracja aplikacji i tematów Kafka, formaty zdarzeń oraz kodowanie i odczyt wiadomości. |
 
 Interfejs `InventoryService` jest portem wejściowym: listener wywołuje przez niego operację
 aplikacji. Interfejs `StockRepository` jest portem wyjściowym: serwis aplikacyjny korzysta
@@ -125,7 +127,7 @@ Uzupełnij dwa miejsca oznaczone w kodzie komentarzem `ZADANIE`:
    `StockItem.returnQuantity(quantity)` i zapisz zmieniony produkt.
    Jako punkt odniesienia wykorzystaj metodę `reserve` w tej samej klasie.
 
-2. **Metoda [OrderCancellationListener.onMessage](inventory-service/src/main/java/org/grek/inventory/infrastructure/messaging/OrderCancellationListener.java).**
+2. **Metoda [OrderCancellationListener.onMessage](inventory-service/src/main/java/org/grek/inventory/infrastructure/adapter/in/messaging/OrderCancellationListener.java).**
    Zastąp komunikat ćwiczenia wywołaniem `InventoryService.returnStock`.
    Przekaż identyfikator produktu i liczbę sztuk z odebranego `OrderCancelledEvent`.
    Wzoruj się na sposobie wywołania serwisu w `OrderEventsListener`.

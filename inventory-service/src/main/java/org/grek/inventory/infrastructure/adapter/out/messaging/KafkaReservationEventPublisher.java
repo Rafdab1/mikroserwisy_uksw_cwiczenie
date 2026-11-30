@@ -1,5 +1,9 @@
-package org.grek.inventory.infrastructure.messaging;
+package org.grek.inventory.infrastructure.adapter.out.messaging;
 
+import org.grek.inventory.infrastructure.messaging.EventCodec;
+import org.grek.inventory.infrastructure.messaging.EventType;
+import org.grek.inventory.infrastructure.messaging.StockRejectedEvent;
+import org.grek.inventory.infrastructure.messaging.StockReservedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.KafkaTemplate;

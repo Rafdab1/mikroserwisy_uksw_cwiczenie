@@ -2,16 +2,16 @@ package org.grek.orders.application;
 
 import java.util.NoSuchElementException;
 import java.util.UUID;
-import org.grek.orders.application.port.in.OrderService;
+
 import org.grek.orders.application.port.out.OrderEventPublisher;
 import org.grek.orders.application.port.out.OrderRepository;
 import org.grek.orders.domain.CustomerOrder;
 
-public class DefaultOrderService implements OrderService {
+public class OrderService implements org.grek.orders.application.port.in.OrderService {
     private final OrderRepository orders;
     private final OrderEventPublisher events;
 
-    public DefaultOrderService(OrderRepository orders, OrderEventPublisher events) {
+    public OrderService(OrderRepository orders, OrderEventPublisher events) {
         this.orders = orders;
         this.events = events;
     }

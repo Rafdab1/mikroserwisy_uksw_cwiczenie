@@ -1,5 +1,9 @@
-package org.grek.orders.infrastructure.messaging;
+package org.grek.orders.infrastructure.adapter.in.messaging;
 
+import org.grek.orders.infrastructure.messaging.EventJsonMapper;
+import org.grek.orders.infrastructure.messaging.EventType;
+import org.grek.orders.infrastructure.messaging.StockRejectedEvent;
+import org.grek.orders.infrastructure.messaging.StockReservedEvent;
 import org.grek.orders.application.port.in.OrderService;
 import org.springframework.stereotype.Component;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -10,10 +14,10 @@ import org.springframework.kafka.annotation.KafkaListener;
 @Component
 public class InventoryEventsListener {
     private static final Logger log = LoggerFactory.getLogger(InventoryEventsListener.class);
-    private final EventCodec codec;
+    private final EventJsonMapper codec;
     private final OrderService orders;
 
-    public InventoryEventsListener(EventCodec codec, OrderService orders) {
+    public InventoryEventsListener(EventJsonMapper codec, OrderService orders) {
         this.codec = codec;
         this.orders = orders;
     }

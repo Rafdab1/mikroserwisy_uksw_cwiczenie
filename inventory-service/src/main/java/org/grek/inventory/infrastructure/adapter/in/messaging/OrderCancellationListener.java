@@ -1,5 +1,7 @@
-package org.grek.inventory.infrastructure.messaging;
+package org.grek.inventory.infrastructure.adapter.in.messaging;
 
+import org.grek.inventory.infrastructure.messaging.EventCodec;
+import org.grek.inventory.infrastructure.messaging.OrderCancelledEvent;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.grek.inventory.application.port.in.InventoryService;
 import org.slf4j.Logger;

@@ -1,4 +1,4 @@
-package org.grek.orders.infrastructure.persistence;
+package org.grek.orders.infrastructure.adapter.out.persistence;
 
 import java.util.Optional;
 import java.util.UUID;
