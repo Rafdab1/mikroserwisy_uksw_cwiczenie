@@ -1,6 +1,6 @@
 package org.grek.inventory.infrastructure.adapter.out.messaging;
 
-import org.grek.inventory.infrastructure.messaging.EventCodec;
+import org.grek.inventory.infrastructure.messaging.EventJsonMapper;
 import org.grek.inventory.infrastructure.messaging.EventType;
 import org.grek.inventory.infrastructure.messaging.StockRejectedEvent;
 import org.grek.inventory.infrastructure.messaging.StockReservedEvent;
@@ -21,11 +21,11 @@ public class KafkaReservationEventPublisher implements ReservationEventPublisher
     public static final String TOPIC = "inventory.events.v1";
     private static final Logger log = LoggerFactory.getLogger(KafkaReservationEventPublisher.class);
     private final KafkaTemplate<String, String> kafka;
-    private final EventCodec codec;
+    private final EventJsonMapper jsonMapper;
 
-    public KafkaReservationEventPublisher(KafkaTemplate<String, String> kafka, EventCodec codec) {
+    public KafkaReservationEventPublisher(KafkaTemplate<String, String> kafka, EventJsonMapper jsonMapper) {
         this.kafka = kafka;
-        this.codec = codec;
+        this.jsonMapper = jsonMapper;
     }
 
     @Override
@@ -37,7 +37,7 @@ public class KafkaReservationEventPublisher implements ReservationEventPublisher
                 : new StockRejectedEvent(eventId, EventType.STOCK_REJECTED, 1, Instant.now(),
                         result.orderId(), result.productId(), result.quantity(), result.reason());
         try {
-            kafka.send(TOPIC, result.orderId().toString(), codec.write(event)).get(10, TimeUnit.SECONDS);
+            kafka.send(TOPIC, result.orderId().toString(), jsonMapper.write(event)).get(10, TimeUnit.SECONDS);
             log.info("Published {} eventId={} orderId={}", event.getClass().getSimpleName(), eventId, result.orderId());
         } catch (InterruptedException failure) {
             Thread.currentThread().interrupt();

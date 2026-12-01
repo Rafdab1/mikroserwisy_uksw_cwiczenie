@@ -1,6 +1,6 @@
 package org.grek.inventory.infrastructure.adapter.in.messaging;
 
-import org.grek.inventory.infrastructure.messaging.EventCodec;
+import org.grek.inventory.infrastructure.messaging.EventJsonMapper;
 import org.grek.inventory.infrastructure.messaging.OrderPlacedEvent;
 import org.grek.inventory.application.port.in.InventoryService;
 import org.springframework.stereotype.Component;
@@ -12,17 +12,17 @@ import org.springframework.kafka.annotation.KafkaListener;
 @Component
 public class OrderEventsListener {
     private static final Logger log = LoggerFactory.getLogger(OrderEventsListener.class);
-    private final EventCodec codec;
+    private final EventJsonMapper jsonMapper;
     private final InventoryService inventory;
 
-    public OrderEventsListener(EventCodec codec, InventoryService inventory) {
-        this.codec = codec;
+    public OrderEventsListener(EventJsonMapper jsonMapper, InventoryService inventory) {
+        this.jsonMapper = jsonMapper;
         this.inventory = inventory;
     }
 
     @KafkaListener(topics = "orders.events.v1")
     public void onMessage(ConsumerRecord<String, String> record) {
-        OrderPlacedEvent order = codec.read(record.value(), OrderPlacedEvent.class);
+        OrderPlacedEvent order = jsonMapper.read(record.value(), OrderPlacedEvent.class);
         inventory.reserve(order.orderId(), order.productId(), order.quantity());
         log.info("Handled OrderPlaced eventId={} orderId={} partition={} offset={}",
                 order.eventId(), order.orderId(), record.partition(), record.offset());

@@ -6,11 +6,11 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 @Component
-public class EventCodec {
+public class EventJsonMapper {
     private final JsonMapper json;
     private final Validator validator;
 
-    public EventCodec(JsonMapper json, Validator validator) {
+    public EventJsonMapper(JsonMapper json, Validator validator) {
         this.json = json;
         this.validator = validator;
     }

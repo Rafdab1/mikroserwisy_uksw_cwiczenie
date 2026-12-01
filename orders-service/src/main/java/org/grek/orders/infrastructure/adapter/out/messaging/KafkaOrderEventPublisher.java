@@ -19,11 +19,11 @@ public class KafkaOrderEventPublisher implements OrderEventPublisher {
     public static final String TOPIC = "orders.events.v1";
     private static final Logger log = LoggerFactory.getLogger(KafkaOrderEventPublisher.class);
     private final KafkaTemplate<String, String> kafka;
-    private final EventJsonMapper codec;
+    private final EventJsonMapper jsonMapper;
 
-    public KafkaOrderEventPublisher(KafkaTemplate<String, String> kafka, EventJsonMapper codec) {
+    public KafkaOrderEventPublisher(KafkaTemplate<String, String> kafka, EventJsonMapper jsonMapper) {
         this.kafka = kafka;
-        this.codec = codec;
+        this.jsonMapper = jsonMapper;
     }
 
     @Override
@@ -40,7 +40,7 @@ public class KafkaOrderEventPublisher implements OrderEventPublisher {
 
     private void send(String topic, UUID orderId, UUID eventId, Object event) {
         try {
-            kafka.send(topic, orderId.toString(), codec.write(event)).get(10, TimeUnit.SECONDS);
+            kafka.send(topic, orderId.toString(), jsonMapper.write(event)).get(10, TimeUnit.SECONDS);
             log.info("Published {} eventId={} orderId={} topic={}", event.getClass().getSimpleName(),
                     eventId, orderId, topic);
         } catch (InterruptedException failure) {

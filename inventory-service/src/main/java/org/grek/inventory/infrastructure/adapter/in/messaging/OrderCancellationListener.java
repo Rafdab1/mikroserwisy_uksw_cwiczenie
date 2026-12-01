@@ -1,6 +1,6 @@
 package org.grek.inventory.infrastructure.adapter.in.messaging;
 
-import org.grek.inventory.infrastructure.messaging.EventCodec;
+import org.grek.inventory.infrastructure.messaging.EventJsonMapper;
 import org.grek.inventory.infrastructure.messaging.OrderCancelledEvent;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.grek.inventory.application.port.in.InventoryService;
@@ -13,17 +13,17 @@ import org.springframework.stereotype.Component;
 @Component
 public class OrderCancellationListener {
     private static final Logger log = LoggerFactory.getLogger(OrderCancellationListener.class);
-    private final EventCodec codec;
+    private final EventJsonMapper jsonMapper;
     private final InventoryService inventory;
 
-    public OrderCancellationListener(EventCodec codec, InventoryService inventory) {
-        this.codec = codec;
+    public OrderCancellationListener(EventJsonMapper jsonMapper, InventoryService inventory) {
+        this.jsonMapper = jsonMapper;
         this.inventory = inventory;
     }
 
     @KafkaListener(topics = "orders.cancelled.v1")
     public void onMessage(ConsumerRecord<String, String> record) {
-        OrderCancelledEvent event = codec.read(record.value(), OrderCancelledEvent.class);
+        OrderCancelledEvent event = jsonMapper.read(record.value(), OrderCancelledEvent.class);
         // ZADANIE: zastap ponizszy komunikat wywolaniem inventory.returnStock z danymi zdarzenia.
         // Wzor reakcji na zdarzenie: OrderEventsListener.onMessage().
         log.info("ZADANIE: odebrano OrderCancelled eventId={} orderId={} productId={} quantity={}; "
