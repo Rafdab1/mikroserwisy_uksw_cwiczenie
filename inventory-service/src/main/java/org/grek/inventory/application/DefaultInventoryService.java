@@ -12,10 +12,12 @@ import org.grek.inventory.domain.StockItem;
 public class DefaultInventoryService implements InventoryService {
     private final StockRepository stock;
     private final ReservationEventPublisher reservationEvents;
+    private final ReturnEventPublisher returnEvents;
 
     public DefaultInventoryService(StockRepository stock, ReservationEventPublisher reservationEvents, ReturnEventPublisher returnEvents) {
         this.stock = stock;
         this.reservationEvents = reservationEvents;
+        this.returnEvents = returnEvents;
     }
 
     @Override
@@ -38,15 +40,15 @@ public class DefaultInventoryService implements InventoryService {
     public void reserve(UUID orderId, String productId, int quantity) {
         StockItem item = stock.find(productId).orElse(null);
         if (item == null) {
-            events.publish(new ReservationResult(orderId, productId, quantity, false, "UNKNOWN_PRODUCT"));
+            reservationEvents.publish(new ReservationResult(orderId, productId, quantity, false, "UNKNOWN_PRODUCT"));
             return;
         }
         if (!item.reserve(quantity)) {
-            events.publish(new ReservationResult(orderId, productId, quantity, false, "INSUFFICIENT_STOCK"));
+            reservationEvents.publish(new ReservationResult(orderId, productId, quantity, false, "INSUFFICIENT_STOCK"));
             return;
         }
         stock.save(item);
-        events.publish(new ReservationResult(orderId, productId, quantity, true, null));
+        reservationEvents.publish(new ReservationResult(orderId, productId, quantity, true, null));
     }
 
     @Override
@@ -55,7 +57,7 @@ public class DefaultInventoryService implements InventoryService {
         // Uzyj gotowego StockItem.returnQuantity(quantity). Nie publikuj nowego zdarzenia.
         StockItem item = stock.find(productId).orElse(null);
         if(item == null){
-            events.publish(new ReturnResult(productId, quantity));
+            returnEvents.publish(new ReturnResult(productId, quantity));
             return;
         }
         throw new UnsupportedOperationException("Cwiczenie: obsluga zwrotu towaru po OrderCancelled");
