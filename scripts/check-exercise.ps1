@@ -28,4 +28,4 @@ do {
     }
     Start-Sleep -Milliseconds 200
 } while ([DateTime]::UtcNow -lt $deadline)
-throw "Exercise incomplete: expected 10 items after OrderCancelled, got $($stock.availableQuantity). Complete OrderCancellationListener and DefaultInventoryService.returnStock."
+throw "Exercise incomplete: expected 10 items after OrderCancelled, got $($stock.availableQuantity). Complete OrderEventsListener.onOrderCancelled and DefaultInventoryService.returnStock."

@@ -127,10 +127,10 @@ Uzupełnij dwa miejsca oznaczone w kodzie komentarzem `ZADANIE`:
    `StockItem.returnQuantity(quantity)` i zapisz zmieniony produkt.
    Jako punkt odniesienia wykorzystaj metodę `reserve` w tej samej klasie.
 
-2. **Metoda [OrderCancellationListener.onMessage](inventory-service/src/main/java/org/grek/inventory/infrastructure/adapter/in/messaging/OrderCancellationListener.java).**
+2. **Metoda [OrderEventsListener.onOrderCancelled](inventory-service/src/main/java/org/grek/inventory/infrastructure/adapter/in/messaging/OrderEventsListener.java).**
    Zastąp komunikat ćwiczenia wywołaniem `InventoryService.returnStock`.
    Przekaż identyfikator produktu i liczbę sztuk z odebranego `OrderCancelledEvent`.
-   Wzoruj się na sposobie wywołania serwisu w `OrderEventsListener`.
+   Wzoruj się na sposobie wywołania serwisu w `onOrderPlaced`.
 
 Odczyt zdarzenia, jego walidacja oraz operacja domenowa zwrotu towaru są przygotowane.
 Rozwiązanie powinno zachować podział odpowiedzialności między listenerem, serwisem
