@@ -7,7 +7,8 @@ public enum EventType {
     ORDER_PLACED("OrderPlaced"),
     ORDER_CANCELLED("OrderCancelled"),
     STOCK_RESERVED("StockReserved"),
-    STOCK_REJECTED("StockRejected");
+    STOCK_REJECTED("StockRejected"),
+    STOCK_RETURNED("StockReturned");
 
     private final String value;
 

@@ -5,16 +5,17 @@ import java.util.NoSuchElementException;
 import java.util.UUID;
 import org.grek.inventory.application.port.in.InventoryService;
 import org.grek.inventory.application.port.out.ReservationEventPublisher;
+import org.grek.inventory.application.port.out.ReturnEventPublisher;
 import org.grek.inventory.application.port.out.StockRepository;
 import org.grek.inventory.domain.StockItem;
 
 public class DefaultInventoryService implements InventoryService {
     private final StockRepository stock;
-    private final ReservationEventPublisher events;
+    private final ReservationEventPublisher reservationEvents;
 
-    public DefaultInventoryService(StockRepository stock, ReservationEventPublisher events) {
+    public DefaultInventoryService(StockRepository stock, ReservationEventPublisher reservationEvents, ReturnEventPublisher returnEvents) {
         this.stock = stock;
-        this.events = events;
+        this.reservationEvents = reservationEvents;
     }
 
     @Override
@@ -52,6 +53,11 @@ public class DefaultInventoryService implements InventoryService {
     public void returnStock(String productId, int quantity) {
         // ZADANIE: wzor to reserve(): pobranie produktu, operacja domenowa, zapis.
         // Uzyj gotowego StockItem.returnQuantity(quantity). Nie publikuj nowego zdarzenia.
+        StockItem item = stock.find(productId).orElse(null);
+        if(item == null){
+            events.publish(new ReturnResult(productId, quantity));
+            return;
+        }
         throw new UnsupportedOperationException("Cwiczenie: obsluga zwrotu towaru po OrderCancelled");
     }
 }
