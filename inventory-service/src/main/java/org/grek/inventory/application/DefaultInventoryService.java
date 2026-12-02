@@ -57,9 +57,14 @@ public class DefaultInventoryService implements InventoryService {
         // Uzyj gotowego StockItem.returnQuantity(quantity). Nie publikuj nowego zdarzenia.
         StockItem item = stock.find(productId).orElse(null);
         if(item == null){
-            returnEvents.publish(new ReturnResult(productId, quantity));
+            returnEvents.publish(new ReturnResult(productId, quantity, "Nie znaleziono produktu"));
             return;
         }
+        if(quantity <=0){
+            returnEvents.publish(new ReturnResult(productId, quantity, "Zwrot musi być > 0"));
+            return;
+        }
+        item.returnQuantity(quantity);
         throw new UnsupportedOperationException("Cwiczenie: obsluga zwrotu towaru po OrderCancelled");
     }
 }
